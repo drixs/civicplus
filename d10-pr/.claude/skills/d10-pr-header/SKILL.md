@@ -1,11 +1,11 @@
 ---
-name: ds-header
-description: Rebuild the top header/navbar of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the References home page, interior page, and screenshot; decides **one-tier vs two-tier** (and the nav sub-variant); places the matching group from the "Header Groups" DS section into the empty `Header` slot of BOTH the ` - Homepage` and ` - Interior` scaffolds; rewrites the Nav Menu Item texts from the reference's top-level nav (hiding spare items, duplicating the last item when the site has more); recolors the nav items' red `#cc0020` **hover** state to the brand (fill or underline stroke on the nav-item component set); reproduces the reference's utility text links (`Contact Us`, `Home`, `Staff Login`) beside the search bar as `Nav Item Text Underline` instances; shows only the social icons the site actually uses (hiding the whole container when it has none) in white on a dark header or charcoal on a light one; and recolors the **background of the search icon's hover state** (the `Search/Hover` variant's circle fill) to the header's accent. Never touches the Logo / Site ID — the user swaps that manually. Trigger with /ds-header or when the user gives a Customer Brand Template file key and asks to build/recreate the header or navbar.
+name: d10-pr-header
+description: Rebuild the top header/navbar of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the References home page, interior page, and screenshot; decides **one-tier vs two-tier** (and the nav sub-variant); places the matching group from the "Header Groups" DS section into the empty `Header` slot of BOTH the ` - Homepage` and ` - Interior` scaffolds; rewrites the Nav Menu Item texts from the reference's top-level nav (hiding spare items, duplicating the last item when the site has more); recolors the nav items' red `#cc0020` **hover** state to the brand (fill or underline stroke on the nav-item component set); reproduces the reference's utility text links (`Contact Us`, `Home`, `Staff Login`) beside the search bar as `Nav Item Text Underline` instances; shows only the social icons the site actually uses (hiding the whole container when it has none) in white on a dark header or charcoal on a light one; and recolors the **background of the search icon's hover state** (the `Search/Hover` variant's circle fill) to the header's accent. Never touches the Logo / Site ID — the user swaps that manually. Trigger with /d10-pr-header or when the user gives a Customer Brand Template file key and asks to build/recreate the header or navbar.
 ---
 
 # DS Header — Header / Top Nav Recreation from the References Section
 
-Recreate a gov't site's **top header** inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **Customer Brand Template** file, using the file's own **`Header Groups`** design-system section. Scope is the header only — this is the header-focused counterpart to `/home-trans`.
+Recreate a gov't site's **top header** inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **Customer Brand Template** file, using the file's own **`Header Groups`** design-system section. Scope is the header only — this is the header-focused counterpart to the full-homepage build.
 
 **Decisions baked in (standing asks):**
 - **Never touch the Logo / Site ID.** Leave the placeholder exactly as-is; the user swaps it manually.
@@ -35,7 +35,7 @@ Three siblings:
 | `Interior Page - … \| <Site>` | same, for an interior page |
 | `Screenshot` | a flat full-page image of the live site |
 
-> **This is the opposite of `/home-trans`'s assumption.** These reference frames decompose into real nodes, so nav labels come out as actual TEXT — read them as nodes first, and use the `Screenshot` only for color/visual judgement.
+> **This is the opposite of the full-homepage build's assumption.** These reference frames decompose into real nodes, so nav labels come out as actual TEXT — read them as nodes first, and use the `Screenshot` only for color/visual judgement.
 
 **Reference header shape** (scanned DOM, `Header` frame appears on both the home and interior frames):
 
@@ -101,7 +101,7 @@ Confirm the two headers match. If they differ, follow the **home page**, and rep
 - Nav label sits on a **colored band/pill** (Snow Hill's teal "How Do I…" block) → **Menu Background Change**.
 - Plain text nav, underline or nothing on hover → **Menu Animated Underline**.
 
-> The template's own note: *the "menu background change" options are a little hacky* — after real labels are in, hand-adjust menu-item padding, or set the items to **FILL** instead of hug when the labels are close in length. (Same rule as `/home-trans` §2a.)
+> The template's own note: *the "menu background change" options are a little hacky* — after real labels are in, hand-adjust menu-item padding, or set the items to **FILL** instead of hug when the labels are close in length. (Same rule as the full-homepage build §2a.)
 
 State the chosen group by name before placing it.
 
@@ -134,7 +134,7 @@ Each family stores the hover color somewhere different, and names its variant pr
 | `Nav Item Graphic Underline` | `Hover-line` = `True` | the `Line 21` **STROKE** (`#cc0020`) — present in **both** variants (the False one is zero-width) |
 | `Nav Item Text Underline` | `Hover` | no color placeholder — labels are `#222222` in both variants |
 
-- **Match the brand, after `/ds-colors`.** Take the exact hex from the ` - Template Specifications` **Color Palette** (brand bright for the underline stroke and the hover background) so the header agrees with the rest of the file. If the reference nav shows a **colored pill** behind a nav item (Snow Hill's teal "How Do I…"), use that pill's sampled color — it *is* the site's nav hover.
+- **Match the brand, after `/d10-pr-colors`.** Take the exact hex from the ` - Template Specifications` **Color Palette** (brand bright for the underline stroke and the hover background) so the header agrees with the rest of the file. If the reference nav shows a **colored pill** behind a nav item (Snow Hill's teal "How Do I…"), use that pill's sampled color — it *is* the site's nav hover.
 - **Recolor the set you actually placed**, and any other nav-item set still holding `#cc0020` — otherwise switching families later resurfaces the red.
 - **Strokes, not fills, on the underline family** — clone the strokes array the same way you clone fills, and do **both** variants so the zero-width default matches.
 - **Contrast:** the Background Change hover puts a **white label on the new fill** — verify **≥ 4.5:1** (`#34767f` → 5.20:1 ✓). If the brand bright is too light for white, use the brand dark instead and say so.
@@ -169,7 +169,7 @@ Many reference headers carry one or two **short text links next to the search** 
 - **Text only.** The reference's little glyph next to the label (envelope, house) has **no component in `Header Components`** — drop it and **report it**; don't fabricate one. If the glyph is a *social* platform, it belongs in `Social Icons` (§5) instead.
 - **Match the label text verbatim** from the reference TEXT node, including case.
 - **Two links max** in practice — if the reference has more than two, place them all and flag the crowding; the `Search/Social` frame hugs, so a long row can push the search out of the header width. Check the header screenshot afterwards.
-- **Color follows the header**, same rule as the social icons: dark header → white label; light header → the component's default `#222222`. The underline-on-hover picks up whatever `/ds-colors` set (see §4b).
+- **Color follows the header**, same rule as the social icons: dark header → white label; light header → the component's default `#222222`. The underline-on-hover picks up whatever `/d10-pr-colors` set (see §4b).
 - If the reference has **no** text beside the search, add none — this section is a no-op.
 
 ### 6. Search bar — recolor the search icon's HOVER BACKGROUND
@@ -186,7 +186,7 @@ hover.fills = fills;
 
 - **Discover the variant at runtime** — from the `Search Button` instance: `getMainComponentAsync()` → its parent `COMPONENT_SET` → the child whose name matches `/Hover/`. Fall back to the red-filled node inside the instance's subtree. Never hardcode a node id or a child path.
 - **The circle background is the target, the glyph is not.** The hover glyph (`Path 6489`) is `#ffffff` and **stays white**; the `Search/Default` variant (white bg, `#222222` glyph) is untouched.
-- Pick the **accent from the reference header** — the accent color used in the header itself (Snow Hill teal `#34767f`). **Ignore the top alert/announcement strip** (same exclusion as `/ds-colors`). If `/ds-colors` already ran, prefer the exact bright hex from the Template Specifications palette so the header agrees with the rest of the file.
+- Pick the **accent from the reference header** — the accent color used in the header itself (Snow Hill teal `#34767f`). **Ignore the top alert/announcement strip** (same exclusion as `/d10-pr-colors`). If `/d10-pr-colors` already ran, prefer the exact bright hex from the Template Specifications palette so the header agrees with the rest of the file.
 - Leave the field background, border, placeholder text and the default icon color alone.
 - Verify the **white glyph on the new hover background** passes **WCAG AA (≥ 4.5:1)**; darken the accent if borderline. (`#34767f` → 5.20:1 ✓)
 
@@ -198,7 +198,7 @@ hover.fills = fills;
 
 **The `Create a Website Account` banner.** A FRAME named **`Create a Website Account`** sits as a **sibling directly above** the `Header` slot in both ` - Homepage` and ` - Interior` — the thin dark strip reading *"Create a Website Account - Manage notification subscriptions, save form progress and more."* with a `Website Sign In` button at the right. It looks like header chrome and is the easiest thing to grab by mistake. **Leave every color in it alone** — the `Rectangle 745` bar instance, the `Create a Website Account` link text, and the `Website Sign In` label. It is not part of the header, and its color is deliberately independent of the brand.
 
-**The `Website sign in ADA Check` block.** In `Web Dev Assets / Module Colors`, the swatch beside the `Website sign in ADA Check` label (plus the `Website Sign In` demo rectangle and its label) is a **contrast-verification sample**, not a brand slot. `/ds-header` never goes near `Web Dev Assets` — if a scan-and-recolor sweep reaches it, **skip it**.
+**The `Website sign in ADA Check` block.** In `Web Dev Assets / Module Colors`, the swatch beside the `Website sign in ADA Check` label (plus the `Website Sign In` demo rectangle and its label) is a **contrast-verification sample**, not a brand slot. `/d10-pr-header` never goes near `Web Dev Assets` — if a scan-and-recolor sweep reaches it, **skip it**.
 
 > Both of these have bitten a previous run. When a "leftover placeholder" sweep turns up `#383838` or `#cc0020` inside either, that is **not** a leftover — report it, don't recolor it.
 
@@ -219,7 +219,7 @@ Report: chosen group, nav labels written, items hidden/added, social icons shown
 ## Gotchas
 - **Load `/figma-use` before every `use_figma` call.** `use_figma` is **atomic** — a throw rolls the whole script back. One logical step per call: place → labels → socials → hover.
 - **Re-resolve nodes by layer name every run.** IDs differ per customer file; the ones in this doc are Snow Hill's.
-- **Reference frames are node trees, not flat images** — the opposite of `/home-trans`'s mockups. Read nav labels as TEXT; use the `Screenshot` for color only.
+- **Reference frames are node trees, not flat images** — the opposite of the full-homepage build's mockups. Read nav labels as TEXT; use the `Screenshot` for color only.
 - **A nav label can be split across sibling `Text` nodes** — concatenate before writing.
 - **Utility links ≠ nav items** (Home / Contact Us with icons) — keep them out of `Main Nav`, but **do place them beside the search** as `Nav Item Text Underline` instances (§5b). Their accompanying glyph has no component: drop it and report.
 - **Hide spare nav items (`visible=false`), never delete them.** Clone the **last** item to add more.
@@ -234,5 +234,5 @@ Report: chosen group, nav labels written, items hidden/added, social icons shown
 - **Never touch the Site ID / logo.**
 - **Never recolor the `Create a Website Account` banner** — the strip sitting immediately above the `Header` slot in both scaffolds (bar `Rectangle 745`, plus its link + `Website Sign In` texts). It reads as header chrome but is out of scope, and its color is independent of the brand.
 - **Never recolor the `Website sign in ADA Check` block** in `Web Dev Assets / Module Colors` — it is a contrast sample, not a brand slot.
-- Run **`/ds-colors` first** (or confirm the brand colors are already set) so the header chrome is already branded before the header is assembled.
-- Variant-selection rules are shared with **`/home-trans` §2a** — keep the two in sync if either changes.
+- Run **`/d10-pr-colors` first** (or confirm the brand colors are already set) so the header chrome is already branded before the header is assembled.
+- Variant-selection rules are shared with **the full-homepage build §2a** — keep the two in sync if either changes.

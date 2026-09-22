@@ -1,6 +1,6 @@
 ---
-name: d10-trans
-description: Recreate a current CivicPlus website inside a CivicStandard 11 template Figma file from a supplied mockup — set brand color variables (AA-compliant), swap banner/logo, relabel navbar + graphic buttons, and configure the footer. Trigger with /d10-trans or when the user gives a CivicStandard 11 template file key + a site mockup to reproduce.
+name: d10-st
+description: Recreate a current CivicPlus website inside a CivicStandard 11 template Figma file from a supplied mockup — set brand color variables (AA-compliant), swap banner/logo, relabel navbar + graphic buttons, and configure the footer. Trigger with /d10-st or when the user gives a CivicStandard 11 template file key + a site mockup to reproduce.
 ---
 
 # D10 Transition — CivicStandard 11 Site Recreation

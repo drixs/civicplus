@@ -152,7 +152,7 @@ Columns: site name | pages | price | license count | scroll type | special featu
 
 # CivicStandard 11 Template Recreation (D10 Transition)
 
-Second, distinct workflow: recreate a current CivicPlus site inside a **CivicStandard 11** template Figma file, driven by variables + a supplied mockup. Not the same as the "Website → Mockup" flow above. **Full runbook lives in the `/d10-trans` skill** — load it before executing. Summary below.
+Second, distinct workflow: recreate a current CivicPlus site inside a **CivicStandard 11** template Figma file, driven by variables + a supplied mockup. Not the same as the "Website → Mockup" flow above. **Full runbook lives in the `/d10-st` skill** — load it before executing. Summary below.
 
 > **NEVER rename layers.** Do not change any layer/node name unless the user explicitly tells you to. This applies to the entire D10 workflow.
 

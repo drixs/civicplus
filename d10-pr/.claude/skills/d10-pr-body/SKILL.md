@@ -1,6 +1,6 @@
 ---
-name: ds-body
-description: Rebuild the homepage BODY of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the reference home page's `Article` band stack, classifies each band (News / Calendar / Tabs / Facebook feed / quick-link grid), picks the closest group from the "News Flash Groups", "Calendar Groups", "Quick Links Groups" and "Utilities Groups" DS sections, and fills the ` - Homepage` scaffold's `Body Container`s in reference order — cloning extra containers when the site has more bands than the two shipped. Freely detaches and reshapes a group to match the reference's column count (2→3 columns, full-width vs two-up), writes the reference's real event dates/titles/times and news headlines/summaries, wraps a band in Tabs when the reference tabs it, drops in the Facebook Feed component, and repaints the template's red placeholders to the brand palette at WCAG AA. Keeps placeholder images. Spotlight/slideshow bands are reported, not built. Trigger with /ds-body or when the user gives a Customer Brand Template file key and asks to build/recreate the homepage body, news section or calendar section.
+name: d10-pr-body
+description: Rebuild the homepage BODY of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the reference home page's `Article` band stack, classifies each band (News / Calendar / Tabs / Facebook feed / quick-link grid), picks the closest group from the "News Flash Groups", "Calendar Groups", "Quick Links Groups" and "Utilities Groups" DS sections, and fills the ` - Homepage` scaffold's `Body Container`s in reference order — cloning extra containers when the site has more bands than the two shipped. Freely detaches and reshapes a group to match the reference's column count (2→3 columns, full-width vs two-up), writes the reference's real event dates/titles/times and news headlines/summaries, wraps a band in Tabs when the reference tabs it, drops in the Facebook Feed component, and repaints the template's red placeholders to the brand palette at WCAG AA. Keeps placeholder images. Spotlight/slideshow bands are reported, not built. Trigger with /d10-pr-body or when the user gives a Customer Brand Template file key and asks to build/recreate the homepage body, news section or calendar section.
 ---
 
 # DS Body — Homepage Body Recreation from the References Section
@@ -9,7 +9,7 @@ Recreate a gov't site's **homepage body** — the band stack between the graphic
 footer — inside the ` - Homepage` scaffold of a CivicPlus **premium Customer Brand Template** file,
 using that file's own `News Flash Groups`, `Calendar Groups`, `Quick Links Groups` and
 `Utilities Groups` design-system sections. Scope is the body only — the body-focused peer of
-`/ds-header`, `/ds-graphic-buttons` and `/ds-footer`.
+`/d10-pr-header`, `/d10-pr-gbs` and `/d10-pr-footer`.
 
 Header, GB row and footer are fixed in layout. **The body is the region where every site differs** —
 different band count, different news layout, different calendar layout, sometimes tabs, sometimes a
@@ -25,7 +25,7 @@ Facebook feed. So this skill classifies rather than defaults, and reshapes rathe
   expected, not a last resort.
 - **Build set:** News · Calendar · Tabs · Facebook feed · quick-link / photo-tile grids.
   **Spotlight / slideshow bands are reported, not built.**
-- **Images stay placeholders** — the user swaps them (same as `/home-trans`, `/ds-footer`).
+- **Images stay placeholders** — the user swaps them (same as the full-homepage build, `/d10-pr-footer`).
 
 Use the official `figma` MCP (`get_metadata`, `get_screenshot`) for reads and `use_figma` for writes.
 **Load `/figma-use` before any `use_figma` call.** Colors are `{r,g,b}`, 0–1, no alpha.
@@ -51,8 +51,8 @@ Path: `References` (`20001:5204`) → `Home Page | <Site>` (`20001:5205`) → `B
 
 | Node | y / h | What it is |
 |---|---|---|
-| `Container` `20001:5264` | 0 / 500 | banner + slideshow — **skip**, `/ds-header` owns it |
-| `Navigation - Key Links Menu` `20001:5390` | 500 / 180 | GB row — **skip**, `/ds-graphic-buttons` owns it |
+| `Container` `20001:5264` | 0 / 500 | banner + slideshow — **skip**, `/d10-pr-header` owns it |
+| `Navigation - Key Links Menu` `20001:5390` | 500 / 180 | GB row — **skip**, `/d10-pr-gbs` owns it |
 | `Container` `20001:5439` | 680 / 931 | **"Snow Hill Calendars"** — `Heading 2` + `Tab List` (Meetings / Events) + `Tab Panel` + View-All |
 | `Container` `20001:5601` | 1611 / 627 | "Find an Adventure" photo-tile grid — **scans with NO children**; read it visually |
 | `Container` `20001:5646` | 2239 / 413 | "Project Spotlight" full-bleed carousel — **report only** |
@@ -289,7 +289,7 @@ Sweep for it rather than hunting node by node — match any SOLID fill/stroke wi
 
 1. **Sample** the reference band's background and its accents from the `Screenshot`.
 2. **Snap** each to the nearest hex in the file's ` - Template Specifications` Color Palette — the
-   `/ds-colors` output. A genuine neutral (white band, near-black body text) **stays neutral**.
+   `/d10-pr-colors` output. A genuine neutral (white band, near-black body text) **stays neutral**.
 3. Set the `Body Container` fill to the snapped band color. The container ships **empty**, so a
    white band must be set to white explicitly.
 4. Repaint every red placeholder to the snapped brand hex.
@@ -333,7 +333,7 @@ text written, sampled → snapped hexes with contrast ratios, and **every band r
 - **`Strip List (horizontal`** really is missing its closing paren. Match the literal layer name.
   `Tabs ` carries a trailing space. Do not "fix" either.
 - **Some bands don't decompose** — Snow Hill's "Find an Adventure" scans with zero children. Read
-  those off the `Screenshot`, the way `/ds-graphic-buttons` reads GB icons.
+  those off the `Screenshot`, the way `/d10-pr-gbs` reads GB icons.
 - **Groups are FRAMEs; tabs / feed / section-headline / vertical-list are COMPONENTs.** Inspect
   `type` before `clone()` vs `createInstance()`.
 - **The scaffold is VERTICAL auto-layout** — a cloned Body Container positions itself and pushes the
@@ -370,7 +370,7 @@ text written, sampled → snapped hexes with contrast ratios, and **every band r
   `getStyledTextSegments(['fontName'])` rather than assuming, and verify style strings with
   `listAvailableFontsAsync` if a load fails.
 - **` - Interior` is out of scope** — unlike every sibling skill, DS Body touches one scaffold only.
-- Run **`/ds-colors` first** (or confirm the brand colors are set) so the Template Specifications
+- Run **`/d10-pr-colors` first** (or confirm the brand colors are set) so the Template Specifications
   palette holds the real hexes to snap against.
-- Band-classification and group-choice heuristics overlap **`/home-trans` §2a** — keep the two in
+- Band-classification and group-choice heuristics overlap **the full-homepage build §2a** — keep the two in
   sync if either changes.

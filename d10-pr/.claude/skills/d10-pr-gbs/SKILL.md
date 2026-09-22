@@ -1,11 +1,11 @@
 ---
-name: ds-graphic-buttons
-description: Recreate the banner-area graphic-button row of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the reference home page's key-links row (labels as TEXT, icons visually from a screenshot), picks the closest style from the file's "Graphic Buttons Groups" DS section, clones it into the empty `Graphic Buttons` slot of BOTH the ` - Homepage` and ` - Interior` scaffolds, rewrites each button label, swaps in semantic icons from the local `Outline` section on the Icons page, recolors ring/fill/icon for default + hover (sampled from the reference, snapped to the Module Colors brand hexes, AA-verified), sets the leftmost button to its hover state, fills the container frame with the reference band color snapped to brand, and finally clones each finished icon into the `Assets` frame as a 50px-gap row named `GB Icon/<Label>` with SVG export set. Trigger with /ds-graphic-buttons or when the user gives a Customer Brand Template file key and asks to build/recreate the graphic buttons or quick-link buttons.
+name: d10-pr-gbs
+description: Recreate the banner-area graphic-button row of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the reference home page's key-links row (labels as TEXT, icons visually from a screenshot), picks the closest style from the file's "Graphic Buttons Groups" DS section, clones it into the empty `Graphic Buttons` slot of BOTH the ` - Homepage` and ` - Interior` scaffolds, rewrites each button label, swaps in semantic icons from the local `Outline` section on the Icons page, recolors ring/fill/icon for default + hover (sampled from the reference, snapped to the Module Colors brand hexes, AA-verified), sets the leftmost button to its hover state, fills the container frame with the reference band color snapped to brand, and finally clones each finished icon into the `Assets` frame as a 50px-gap row named `GB Icon/<Label>` with SVG export set. Trigger with /d10-pr-gbs or when the user gives a Customer Brand Template file key and asks to build/recreate the graphic buttons or quick-link buttons.
 ---
 
 # DS Graphic Buttons — Graphic-Button Row Recreation from the References Section
 
-Recreate a gov't site's **graphic-button row** (the quick-link buttons that sit under the banner) inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **premium Customer Brand Template** file, using that file's own **`Graphic Buttons Groups`** design-system section and the local **`Outline`** icon library. Scope is the GB row only — this is the GB-focused peer of `/ds-header` and `/ds-colors`.
+Recreate a gov't site's **graphic-button row** (the quick-link buttons that sit under the banner) inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **premium Customer Brand Template** file, using that file's own **`Graphic Buttons Groups`** design-system section and the local **`Outline`** icon library. Scope is the GB row only — this is the GB-focused peer of `/d10-pr-header` and `/d10-pr-colors`.
 
 **Decisions baked in (standing asks):**
 - **Both scaffolds get the same GB row** — ` - Homepage` and ` - Interior`.
@@ -170,7 +170,7 @@ Judge the reference silhouette against the §`Graphic Buttons Groups` table on t
 ### 3. Sample the colors
 From the row screenshot, read: **band background**, **ring / tile**, **icon**, **label**. Then the hover pair — from the reference's `Screenshot` if it captures a hover, otherwise derive it the way the component does (the ring color becomes the fill; the icon flips to white).
 
-**Snap to brand:** for each sampled color, compare against the hexes `/ds-colors` wrote into the `Module Colors` frame. A brand-ish hue → replace with the nearest Module Colors hex. A genuine neutral (near-black icon, near-white circle) → **keep it neutral**; don't force it to the brand hue.
+**Snap to brand:** for each sampled color, compare against the hexes `/d10-pr-colors` wrote into the `Module Colors` frame. A brand-ish hue → replace with the nearest Module Colors hex. A genuine neutral (near-black icon, near-white circle) → **keep it neutral**; don't force it to the brand hue.
 
 **Verify WCAG AA (≥ 4.5:1):** icon-on-fill (hover), label-on-band, and ring-on-band. Darken or lighten within the brand ramp if borderline. Report each pair's ratio.
 
@@ -199,7 +199,7 @@ Paint each variant's ring (`GB/Circle`, the `ELLIPSE`) with a **fresh unbound SO
 
 **Leave the label bound.** It resolves through `Text Colors/Dark` (`#222222`), a neutral that already matches most references; rebinding it drags in ~100 other consumers.
 
-**Do NOT retarget the brand variable.** These red paints are bound to `Branding Colors/Color 1` (`#cc0020`) in the file's local `Colors` collection, which drives **~26 paints** across the customer page. Read it to understand where the red comes from, but changing it is `/ds-colors`' territory and far broader than the GB row.
+**Do NOT retarget the brand variable.** These red paints are bound to `Branding Colors/Color 1` (`#cc0020`) in the file's local `Colors` collection, which drives **~26 paints** across the customer page. Read it to understand where the red comes from, but changing it is `/d10-pr-colors`' territory and far broader than the GB row.
 
 This also recolors the DS **catalog** entry for that style — intended, since the file is a per-customer copy. Only the **chosen** group's set is recolored; the other 13 stay red as unused catalog entries. Say so in the run report.
 
@@ -274,7 +274,7 @@ Then screenshot the `Assets` frame: one icon per visible GB, correct order, `GB 
 ## Gotchas
 - **Load `/figma-use` before every `use_figma` call.** `use_figma` is **atomic** — a throw rolls the whole script back. One logical step per call: place → count → labels → icons → colors → hover → extract.
 - **Re-resolve nodes by layer name every run.** IDs differ per customer file; the ones here are Snow Hill's.
-- **Reference icons do NOT decompose** — the icon container scans as `height: 0.0001`. Read icons visually from a screenshot; only the labels come out as nodes. (This is the reverse of the labels, and the reverse of `/home-trans`'s flat-image mockups.)
+- **Reference icons do NOT decompose** — the icon container scans as `height: 0.0001`. Read icons visually from a screenshot; only the labels come out as nodes. (This is the reverse of the labels, and the reverse of the full-homepage build's flat-image mockups.)
 - **Group frames are FRAMEs, not components** — `clone()` them, don't `createInstance()`. Inspect `type` first.
 - **`layoutSizingHorizontal/Vertical = 'FILL'` only after `appendChild`.**
 - **Fills are `{r,g,b}` 0–1, no alpha** — clone the array, never mutate in place.
@@ -293,5 +293,5 @@ Then screenshot the `Assets` frame: one icon per visible GB, correct order, `GB 
 - **Do both scaffolds.** Easy to fill ` - Homepage` and forget ` - Interior`.
 - **Fonts:** load the node's *current* fonts before any text edit. Template default is `Open Sans`; some seed copies carry **Arial → Arimo** substitutions — read `getStyledTextSegments(['fontName'])` rather than assuming, and verify style strings with `listAvailableFontsAsync` if a load fails.
 - **Only the `Outline` section.** `Regular / Bold / Broken / TwoTone / Bulk` sit on the same Icons page and look almost identical in a name list.
-- Run **`/ds-colors` first** (or confirm brand colors are set) so there are Module Colors hexes to snap the sampled colors to.
-- Group-choice heuristics are shared with **`/home-trans` §2a** — keep the two in sync if either changes.
+- Run **`/d10-pr-colors` first** (or confirm brand colors are set) so there are Module Colors hexes to snap the sampled colors to.
+- Group-choice heuristics are shared with **the full-homepage build §2a** — keep the two in sync if either changes.

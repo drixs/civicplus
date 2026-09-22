@@ -1,11 +1,11 @@
 ---
-name: ds-footer
-description: Rebuild the footer of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the References home page, interior page, and screenshot; picks the closest-matching group from the "Footer Groups" DS section (Columns / Centered / Logo-left / Stacked-with-right-logo); replaces the contents of the `Footer Container` in BOTH the ` - Homepage` and ` - Interior` scaffolds; fills the address, phone, footer links and utility links from the reference (stripping pipe separators, hiding spare rows); shows only the social platforms the site actually uses — including a floating side social rail — in the white variant on a dark footer, hiding the whole container when the site has none; and sets the footer background by sampling the reference footer band and snapping it to the file's Template Specifications palette, with the CP Byline bar one step darker. Never touches the Footer Logo. Trigger with /ds-footer or when the user gives a Customer Brand Template file key and asks to build/recreate/populate the footer.
+name: d10-pr-footer
+description: Rebuild the footer of a CivicPlus Customer Brand Template Figma file from the site's own "References" section. Reads the References home page, interior page, and screenshot; picks the closest-matching group from the "Footer Groups" DS section (Columns / Centered / Logo-left / Stacked-with-right-logo); replaces the contents of the `Footer Container` in BOTH the ` - Homepage` and ` - Interior` scaffolds; fills the address, phone, footer links and utility links from the reference (stripping pipe separators, hiding spare rows); shows only the social platforms the site actually uses — including a floating side social rail — in the white variant on a dark footer, hiding the whole container when the site has none; and sets the footer background by sampling the reference footer band and snapping it to the file's Template Specifications palette, with the CP Byline bar one step darker. Never touches the Footer Logo. Trigger with /d10-pr-footer or when the user gives a Customer Brand Template file key and asks to build/recreate/populate the footer.
 ---
 
 # DS Footer — Footer Recreation from the References Section
 
-Recreate a gov't site's **footer** inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **Customer Brand Template** file, using the file's own **`Footer Groups`** design-system section. Scope is the footer only — the footer-focused counterpart to `/ds-header`.
+Recreate a gov't site's **footer** inside the ` - Homepage` **and** ` - Interior` scaffolds of a CivicPlus **Customer Brand Template** file, using the file's own **`Footer Groups`** design-system section. Scope is the footer only — the footer-focused counterpart to `/d10-pr-header`.
 
 **Decisions baked in (standing asks):**
 - **Never touch the Footer Logo / Site ID.** Leave the placeholder exactly as-is; the user swaps it manually.
@@ -26,7 +26,7 @@ Use the official `figma` MCP (`get_metadata`, `get_screenshot`) for reads and `u
 
 ## The `References` section (verified — MD Town of Snow Hill `5jYXsPRXjLU2aPsGLpRUxB`, section `20001:5204`)
 
-Three siblings — same anatomy `/ds-header` documents:
+Three siblings — same anatomy `/d10-pr-header` documents:
 
 | Sibling | What it is |
 |---|---|
@@ -34,7 +34,7 @@ Three siblings — same anatomy `/ds-header` documents:
 | `Interior Page - … \| <Site>` | same, for an interior page |
 | `Screenshot` | a flat full-page image of the live site |
 
-> **This is the opposite of `/home-trans`'s assumption.** The reference frames decompose into real nodes, so the address, phone and link labels come out as actual TEXT — read them as nodes, and use the `Screenshot` only for color and for identifying unnamed icon images.
+> **This is the opposite of the full-homepage build's assumption.** The reference frames decompose into real nodes, so the address, phone and link labels come out as actual TEXT — read them as nodes, and use the `Screenshot` only for color and for identifying unnamed icon images.
 
 **Reference footer shape** (scanned DOM — Snow Hill `20001:5212`, the `Footer` frame at the bottom of the home page frame):
 
@@ -141,7 +141,7 @@ Verify the icons read against the footer background.
 
 ### 6. Colors
 1. **Sample** the reference footer band's fill (from the scan, or read it off the `Screenshot`).
-2. **Snap** it to the nearest hex in the file's ` - Template Specifications` Color Palette — the `/ds-colors` output. Set the group's footer frame background to the snapped hex.
+2. **Snap** it to the nearest hex in the file's ` - Template Specifications` Color Palette — the `/d10-pr-colors` output. Set the group's footer frame background to the snapped hex.
 3. **Clear the group's own inner card fill.** The `Footer Columns` / `Footer Centered` inner frame ships **white** — recoloring only the outer container leaves white text on a white card (invisible). Set `fills = []` or the footer color on that inner frame too.
 4. **Text fills → white** on a dark footer; **red placeholder header underlines → the brand accent.**
 5. **CP Byline bar = footer bg × ≈ 0.8** — same hue, one step darker. Verify white byline text at **WCAG AA ≥ 4.5:1**; darken further if borderline.
@@ -165,7 +165,7 @@ Report: chosen group, text written, rows hidden/added, socials shown **and where
 ## Gotchas
 - **Load `/figma-use` before every `use_figma` call.** `use_figma` is **atomic** — a throw rolls the whole script back. One logical step per call: place → text → socials → colors.
 - **Re-resolve nodes by layer name every run.** IDs differ per customer file; the ones in this doc are Snow Hill's.
-- **Reference frames are node trees, not flat images** — the opposite of `/home-trans`'s mockups. Read address/links as TEXT; use the `Screenshot` for color and for unnamed icon images.
+- **Reference frames are node trees, not flat images** — the opposite of the full-homepage build's mockups. Read address/links as TEXT; use the `Screenshot` for color and for unnamed icon images.
 - **Sort by `absoluteTransform`, not DOM order** — the scan's child order does not match the rendered layout.
 - **A `Footer` subtree can contain off-band content** (Snow Hill's social rail at y ≈ −3438). Check y against the footer band before treating something as footer content — but per the standing decision, a social rail still supplies the social set.
 - **Hide the leaf TEXT, never its container.** Walking up drops the whole `Body`. `resetOverrides()` recovers, and re-blanks the Header.
@@ -181,5 +181,5 @@ Report: chosen group, text written, rows hidden/added, socials shown **and where
 - **Fonts:** load the node's *current* fonts before any text edit. The template default is `Open Sans`; some seed copies carry **Arial → Arimo** substitutions — read `getStyledTextSegments(['fontName'])` rather than assuming, and verify style strings with `listAvailableFontsAsync` if a load fails.
 - **Do both scaffolds.** It's easy to fill ` - Homepage` and forget ` - Interior`.
 - **Never touch the Footer Logo.**
-- Run **`/ds-colors` first** (or confirm the brand colors are already set) so the Template Specifications palette holds the real hexes to snap against.
-- Footer-variant selection rules are shared with **`/home-trans` §2a** and the placement conventions with **`/ds-header`** — keep the three in sync if any changes.
+- Run **`/d10-pr-colors` first** (or confirm the brand colors are already set) so the Template Specifications palette holds the real hexes to snap against.
+- Footer-variant selection rules are shared with **the full-homepage build §2a** and the placement conventions with **`/d10-pr-header`** — keep the three in sync if any changes.
