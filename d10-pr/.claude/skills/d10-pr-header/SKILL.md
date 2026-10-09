@@ -134,7 +134,11 @@ Each family stores the hover color somewhere different, and names its variant pr
 | `Nav Item Graphic Underline` | `Hover-line` = `True` | the `Line 21` **STROKE** (`#cc0020`) — present in **both** variants (the False one is zero-width) |
 | `Nav Item Text Underline` | `Hover` | no color placeholder — labels are `#222222` in both variants |
 
-- **Match the brand, after `/d10-pr-colors`.** Take the exact hex from the ` - Template Specifications` **Color Palette** (brand bright for the underline stroke and the hover background) so the header agrees with the rest of the file. If the reference nav shows a **colored pill** behind a nav item (Snow Hill's teal "How Do I…"), use that pill's sampled color — it *is* the site's nav hover.
+- **Match the brand, after `/d10-pr-colors`.** Take the exact hex from the ` - Template Specifications` **Color Palette** (brand bright for the underline stroke and the hover background) so the header agrees with the rest of the file. Read it off the swatch node rather than retyping it. If the reference nav shows a **colored pill** behind a nav item (Snow Hill's teal "How Do I…"), use that pill's sampled color — it *is* the site's nav hover.
+
+**If the user supplies a hovered-nav reference node** (a pasted node-id, e.g. Boyd's `Header Nav Hovered` `23020:5822` in the `References` section), it is normally a **flat raster screenshot**, not a node tree. Use it to decide *which* element is colored and *how* it hovers — a filled block behind the label confirms **Menu Background Change** — but **do not take the hex straight off its pixels**.
+
+> ⚠️ **These reference rasters are usually wide-gamut (Display-P3) captures.** They have no ICC profile, so `#ffffff` and `#000000` come back exact while every saturated mid-tone is pushed toward gray. On Boyd the hover block sampled `#275C1C` and the Facebook blue `#3247A2`, while the node-tree reference and the Template Specifications palette both hold the true sRGB `#025D0D` and `#2B48A8`. The tell is that **two independent colors are shifted in the same desaturating direction** while black and white are clamped exact. **Always prefer the hex from the node-tree reference or the Color Palette; use the raster only to confirm which element the color lands on.**
 - **Recolor the set you actually placed**, and any other nav-item set still holding `#cc0020` — otherwise switching families later resurfaces the red.
 - **Strokes, not fills, on the underline family** — clone the strokes array the same way you clone fills, and do **both** variants so the zero-width default matches.
 - **Contrast:** the Background Change hover puts a **white label on the new fill** — verify **≥ 4.5:1** (`#34767f` → 5.20:1 ✓). If the brand bright is too light for white, use the brand dark instead and say so.
@@ -192,9 +196,20 @@ hover.fills = fills;
 
 > **This edit is file-wide by design.** You are recoloring a shared component variant, so every `Search` instance in the file picks it up — that is the intended result, not a leak. Recoloring the *instance* cannot work: an instance renders one variant at a time.
 
+### 6b. Extract the site logo into the `Assets` frame
+The reference header's logo is a real node — typically a FRAME named **`Image (<City>, <ST> Home Page)`** sitting at `Header > Container > Link >`, carrying an **IMAGE fill**. Copy it into the file's **`Assets`** frame so the designer has the real mark to hand.
+
+1. Resolve it by name from the reference `Header` (the user may also paste its node-id directly).
+2. `clone()` it and `appendChild` into the **`Assets`** frame — **not** into `Site ID`.
+3. **Name it `<ST> - <City Name> Homepage`** — e.g. `TX - City of Boyd Homepage`. State abbreviation, space-hyphen-space, city name, then `Homepage`.
+4. Position it in clear space (the shipped `Assets` frame keeps hidden `Banners` / `Interior Banners` / `News/` placeholders around y≥350, so y≈100 is free), set `visible = true`, and give it an `exportSettings` entry (PNG @2x) so it exports cleanly.
+5. **Re-running is idempotent** — if a node of that name already exists in `Assets`, remove it before cloning rather than stacking duplicates.
+
+Cloning preserves the `imageHash`, so nothing needs re-uploading. **This does not change the rule below:** the logo goes in `Assets` only — the `Site ID` placeholder in the header stays untouched, and the user swaps it manually.
+
 ### 7. Out of scope — do not touch
 
-**Logo / Site ID.** Leave the `Site ID` frame and its placeholder logo **exactly as placed**. No resize, no recolor, no image swap. The user handles it manually.
+**Logo / Site ID.** Leave the `Site ID` frame and its placeholder logo **exactly as placed**. No resize, no recolor, no image swap. The user handles it manually. (Extracting the reference logo into the `Assets` frame per §6b is separate and *is* in scope.)
 
 **The `Create a Website Account` banner.** A FRAME named **`Create a Website Account`** sits as a **sibling directly above** the `Header` slot in both ` - Homepage` and ` - Interior` — the thin dark strip reading *"Create a Website Account - Manage notification subscriptions, save form progress and more."* with a `Website Sign In` button at the right. It looks like header chrome and is the easiest thing to grab by mistake. **Leave every color in it alone** — the `Rectangle 745` bar instance, the `Create a Website Account` link text, and the `Website Sign In` label. It is not part of the header, and its color is deliberately independent of the brand.
 
@@ -230,6 +245,12 @@ Report: chosen group, nav labels written, items hidden/added, social icons shown
 - **Nav item hover red `#cc0020` lives on the COMPONENT SET's hover variant**, not on the placed instances — fill on `Nav Item Background Change`, `Line 21` **stroke** (both variants) on `Nav Item Graphic Underline`. Recolor it or the header hovers red on a branded site.
 - **Nav-item TEXT property keys differ per family** (`Header-Text#432:0` / `#465:1` / `#680:4`) — read the key off the instance, never hardcode it.
 - **Search hover = the `Search/Hover` variant's ROOT fill** (the circle background, red `#cc0020` placeholder) — not the glyph, not the instance. Editing it is file-wide by design.
+- **Hiding a child of a `Social Icons` instance REMOVES it from `instance.children`.** The array shrinks as you go, so an index loop silently skips icons and a cached child handle throws `The node with id "…" does not exist`. **Re-fetch the parent and re-find by name on every pass** — e.g. `while ((i = parent.children.findIndex(c => !SHOW.has(c.name))) !== -1) parent.children[i].visible = false;` with `parent` re-read from `getNodeByIdAsync` each iteration.
+- **`swapComponent()` invalidates every handle into that instance** — including sibling handles captured before the call. Do the swap in **its own `use_figma` call**, then re-resolve and mutate in the next one. Mixing a swap and a visibility sweep in one script fails and rolls the whole thing back.
+- **The scaffold `Header` slot has its own 16px L/R padding**, and the placed group carries 16px too — doubled, the slot's `#e0e0e0` shows as a strip down each edge. **Zero the slot's `paddingLeft`/`paddingRight`** after appending so the group spans the full 1832.
+- **Hide the slot's three empty placeholder frames.** The scaffold `Header` ships empty `Site ID` / `Main Nav` / `Search/Social` children that are *sized* (156 / 1172 / 344). Appending the group next to them blows the auto-layout out. Set the empty ones `visible = false` — hide, never delete — and let the group's own identically-named frames do the work.
+- **Background Change: set the visible nav items to `FILL`** after the labels are in (the template's own note). Equal-width items give even hover blocks; HUG gives ragged ones. Leave the hidden spare at its default.
+- **Header background:** the DS group ships `#e0e0e0`. Set the placed group's fill to the reference header band's color (white on most sites) — that *is* in scope, unlike the `Create a Website Account` strip above it.
 - **Do both scaffolds.** It's easy to fill ` - Homepage` and forget ` - Interior`.
 - **Never touch the Site ID / logo.**
 - **Never recolor the `Create a Website Account` banner** — the strip sitting immediately above the `Header` slot in both scaffolds (bar `Rectangle 745`, plus its link + `Website Sign In` texts). It reads as header chrome but is out of scope, and its color is independent of the brand.

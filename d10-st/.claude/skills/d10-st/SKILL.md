@@ -101,6 +101,13 @@ Relabel nav items to match the mockup labels (change text content only — never
   ```
   Post-run check (both frames): `mainNav.children.filter(c=>c.visible).map(it=>it.findOne(c=>c.type==='LINE')?.strokes[0]?.boundVariables?.color?.id)` — every entry must equal `VariableID:2191:769`.
 
+- **On request — "Background Change" nav + dark header** (first done on NC-Connelly Springs). Only when the user asks (default stays Graphic Underline on the light header):
+  1. **Swap each `Main Nav` slot item** to `Nav Item Background Change` (Components page set; CS11 ids: `hover=False` `1:379`, `hover=True` `1:381`). Item 1 → `hover=True` (it's the hover demo, like the template's item 1), all others incl. hidden ones → `hover=False`. **One `swapComponent` per `use_figma` call** (slot reindex); the label carries over automatically (verify `Header-Text#432:0`). Set `figma.skipInvisibleInstanceChildren=false` to reach hidden items. Underline LINE rule above no longer applies (no LINE in this variant).
+  2. **Header bg:** bind header instance root `fills` to **Main 2** (`2191:770`) on Homepage + Interior (root ships bound to Neutral 6 white).
+  3. **Recolor for dark bg (one mutation per node per call):** default nav item TEXT → `Text Light` (`7:1054`); hover item root fill → `Neutral 6` (`2191:779`, white) + its TEXT → `Main 2` (white box/navy text, matching typical mockup hover). Utility links (`Home`/`Staff Login`/`Contact Us` in `Search/Social`): instance `fills=[]` (they ship with a white bg) + TEXT → `Text Light`.
+  4. **Logo:** use a light/white wordmark version on the dark header (rebuild the Site ID composite without the navy tint).
+  5. Nav items are 95px tall in this variant — header grows (~118→~175); expected.
+
 ### 4. Logo
 Export the site-ID logo from the mockup → apply to the **Site ID** image in the navbar **and** the **Site ID frame on the Assets frame** (both places).
 - **Vectorized logos: copy/rasterize to PNG** — do not keep as vector. `magick -background none -density 400 logo.svg -resize 640x out.png`, upload, apply as IMAGE fill (`scaleMode:'FIT'`).
@@ -139,7 +146,8 @@ For GB labels **not in this table**, use best judgment (closest semantic match).
 - **Phone (line 2):** apply if the mockup shows one. **KEEP the `"Phone: "` prefix** — do NOT strip it. Set the line to `Phone: (xxx) xxx-xxxx`. **Retain the underline on the number only:** the `"Phone: "` segment stays `textDecoration:'NONE'`, the number segment stays `UNDERLINE`. (The template ships this line already segmented — just replace the number's characters; verify with `getStyledTextSegments(['textDecoration'])`.)
 - **Full address (line 3):** e.g. `211 Marie St. | Sunset, LA 70584` — apply if present.
 - **Social icons row:** toggle `Show <Platform>` for each platform the mockup shows; turn the rest off. (Logan ref: footer social container `164-352`.)
-- **Quick links row:** toggle each link text on/off to match the mockup (e.g. only `Staff Login` shown). (Logan ref: quick-links container `164-350`.)
+- **Quick links row:** toggle each link text on/off to match the mockup. (Logan ref: quick-links container `164-350`.)
+- **Staff Login → ALWAYS hidden in the footer** (`visible=false`, do not delete), even when the mockup footer shows it. Applies to Homepage + Interior footers. (The header utility-row Staff Login still follows the mockup per step 3.) Hidden items vanish from `.children` unless `figma.skipInvisibleInstanceChildren=false` — set that when verifying.
 
 ### 7. Replicate Header + Footer into the Interior frame
 The template has a separate **` - Interior`** frame with its own Header (nav) and Simple Footer. After finishing the Homepage nav (step 3) and footer (step 6), **make the Interior copies match the Homepage exactly**:
@@ -159,13 +167,24 @@ The **`Assets`** frame holds reference copies of the graphic buttons plus loose 
   6. **Remove any stale standalone icons** from previous runs that no longer correspond to a current GB label — hide or delete them.
 - **Do NOT use positional mapping** — icons are now cloned directly from the GB buttons, so label correspondence is exact.
 - The clone approach replaces the old rename-existing-standalones approach. If old `GB Icon/…` instances exist from a previous run, remove them before placing fresh clones.
+- **Search buttons (default + hover):** add one instance of each `Search Button` variant (Components page set `Search Button`, variants `Property 1=Default` / `Property 1=Hover`) to the `Assets` frame, mirroring the GB rows — **Default beside the default GB row, Hover beside the hover GB row** (e.g. right of the last GB, same y-center as its row). Name the new instances `Search Button/Default` and `Search Button/Hover` (new nodes, so naming is allowed; distinct names keep the two SVG exports from colliding). Set `exportSettings=[{format:'SVG'}]` on both. Re-running: remove any existing `Search Button…` children of Assets first, then re-add.
+  ```js
+  const set = figma.root.findOne(n => n.type==='COMPONENT_SET' && n.name==='Search Button'); // or by id on Components page (CS11: 1:395)
+  for (const [variant, y] of [['Property 1=Default', defaultRowY], ['Property 1=Hover', hoverRowY]]) {
+    const inst = set.children.find(c => c.name===variant).createInstance();
+    assets.appendChild(inst); inst.x = rightOfLastGB; inst.y = y;
+    inst.name = 'Search Button/' + variant.split('=')[1];
+    inst.exportSettings = [{ format: 'SVG' }];
+  }
+  ```
 
 ### 9. Export settings — NO DUPLICATE EXPORTS
 **Core rule: each asset is exported exactly ONCE, from its canonical Assets-frame source. Strip export settings from every page-side duplicate.** During polishes, audit the whole page (`page.findAll(n => n.exportSettings?.length > 0)`) and enforce:
 - **Social icons → NO export.** Clear `exportSettings=[]` on every social platform icon (Facebook/Instagram/YouTube/X/LinkedIn/Nextdoor) anywhere (Homepage + Interior). We do not export socials anymore. (Supersedes the old 2× PNG rule.)
 - **Site ID → export ONLY the Assets copy** (`Site ID 406x102`, e.g. `2177:2746`). Remove export settings from any page-side Site ID (the nav Site ID on Homepage/Interior). The Site ID must not be exported twice.
 - **Banner images → export ONLY the two `Header Artwork` frames that sit above the Assets frame** (`Header Artwork (homepage …)` `2050:646`, `Header Artwork (interior …)` `2050:647`) — these keep their JPG export. Remove export settings from every other banner (Homepage `Banner`, Interior `Banner 1`, and the inner photo RECTANGLEs).
-- **Standalone Assets GB Icons → SVG.** Set `node.exportSettings=[{format:'SVG'}]` on each standalone `GB Icon/<label>` instance (step 8). These are the ONLY per-icon exports.
+- **Standalone Assets GB Icons → SVG.** Set `node.exportSettings=[{format:'SVG'}]` on each standalone `GB Icon/<label>` instance (step 8).
+- **Assets Search Buttons → SVG.** `Search Button/Default` + `Search Button/Hover` in Assets (step 8) each get `[{format:'SVG'}]`. Do NOT export the header's own search button. GB Icons + these two are the ONLY per-icon exports.
 - Node ids drift between runs (user swaps images/icons) — re-audit by traversal, not by cached ids.
 
 ### 10. Components / Notes frame — credits

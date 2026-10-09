@@ -25,14 +25,15 @@ Verify-only pass over a **CivicStandard 11** file already built with `/d10-st`. 
 
 **Graphic Buttons**
 - [ ] Each GB relabeled to the mockup + icon swapped to the semantic match; count is **even** (odd → one `TBD`).
-- [ ] Assets GB rows (top=default, below=hover) match the Homepage GBs; standalone `GB Icon/<label>` clones present with **SVG** export.
+- [ ] Assets GB rows (top=default, below=hover) match the Homepage GBs; standalone `GB Icon/<label>` clones present with **SVG** export; `Search Button/Default` + `Search Button/Hover` present beside the default/hover rows with **SVG** export.
 
 **Footer** (Homepage + Interior identical)
 - [ ] Address `City/Town, State`; phone line keeps the `Phone: ` prefix, underline on the **number segment only**; full-address line if present.
 - [ ] Social icons + quick-links visibility match the mockup.
+- [ ] Footer `Staff Login` quick link is **hidden** (always, regardless of mockup).
 
 **Export settings** (audit `page.findAll(n => n.exportSettings?.length)`)
-- [ ] Social icons → **no export**. Site ID → **Assets copy only**. Banner → the two **Header Artwork** frames only. Standalone GB Icons → **SVG** only. No duplicate exports.
+- [ ] Social icons → **no export**. Site ID → **Assets copy only**. Banner → the two **Header Artwork** frames only. Standalone GB Icons + Assets `Search Button/Default`/`Hover` → **SVG** only. No duplicate exports.
 
 **Finishing**
 - [ ] Web Dev Assets sub-nav rects (Group 33) bound to the **same var as Interior `Rectangle 45`** (read it, don't assume Main 3).
