@@ -27,8 +27,9 @@ Claude Code skills for the D10 standard workflow: recreating a current CivicPlus
 
 | Skill | Purpose |
 |---|---|
-| `/d10-st` | Recreate a site in a CivicStandard 11 template — brand color variables (AA), banner/logo swap, navbar + graphic-button labels, footer |
-| `/d10-st-check` | Final-polish QA pass — verify colors, nav, banner, GB, footer, exports against the reference |
+| `/d10-st-v2` | **Current.** Everything `/d10-st` does, plus the sanctioned design latitude — gradients, outlines, opacity, pseudo accents after headers, sourced hover colors, icon weight, banner crop/focal point, module presentation, CP banner color, accessibility sweep |
+| `/d10-st` | Superseded by `/d10-st-v2`. Original scope — brand color variables (AA), banner/logo swap, navbar + graphic-button labels, footer |
+| `/d10-st-check` | Final-polish QA pass — design fidelity *and* completeness: customization, colors, nav, banner, GB, footer, accessibility, exports |
 
 `d10-st/CLAUDE.md` holds the detailed Figma MCP workflow, component/node references, and hard-won execution gotchas for the mockup work.
 
