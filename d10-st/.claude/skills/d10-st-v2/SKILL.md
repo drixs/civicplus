@@ -160,6 +160,10 @@ These set the **base palette** that everything inherits. Step 3 then overrides s
 - **HR** = module rule on Color 4; a darker shade of 4.
 - **Table Header** = text color contrasting Color 3; usually black or white.
 
+**⚠️ The Module Color Usage guide (`160-1926`, or the file's own `Module Color Usage` frame) is a hard rule, not just a shade hint — always follow it on every site.** Before hand-off, resolve every Module Color to its final hex and check each rule above against the guide.
+- **Color 2 and Color 5 MUST be the exact same shade** (same hex, same alias — both → `Main 4`; likewise Color 1 = Color 4). Julia's review comment on the Bechtelsville Web Dev Assets Module Colors swatch: *"should be same as 2?"* — Color 5 had drifted from Color 2. Never override one without the other.
+- Check this in **three places**: the Module Colors variable collection, the `Module Colors` swatch group in the Web Dev Assets frame, and the `Module Color Usage` frame. If any Color 5 swatch/fill is a literal or a different shade, re-alias/repaint it to match Color 2.
+
 ---
 
 ### 3. Per-element design overrides — gradients, outlines, opacity, pseudo accents
