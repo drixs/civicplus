@@ -9,7 +9,7 @@ Reproduce a live CivicPlus site inside a **CivicStandard 11** template Figma fil
 
 **v2 vs v1 (`/d10-st`):** v1 treated the template as near-untouchable — swap the content, set 9 variables, stop. That produced builds that were complete but generic. v2 keeps every mechanical rule from v1 and adds the **design latitude** below. Use v2 for all new builds, **and for a retro-pass over designs that are finished but not yet developed** — those are in scope for re-customization.
 
-> **⛔ NEVER rename existing layers/nodes.** Do not change any layer name unless the user explicitly tells you to. Relabeling nav/GB *text content* is fine; renaming the *layer* is not. **Naming nodes YOU create is not renaming** — new pseudo accents, gradient rules, etc. get descriptive names from you. **Explicit exception (authorized standing ask):** the Assets-frame standalone `GB Icon` containers ARE renamed to `GB Icon/<GB button label>` per step 11 — that's the one sanctioned rename of an existing layer.
+> **⛔ NEVER rename existing layers/nodes.** Do not change any layer name unless the user explicitly tells you to. Relabeling nav/GB *text content* is fine; renaming the *layer* is not. **Naming nodes YOU create is not renaming** — new pseudo accents, gradient rules, etc. get descriptive names from you. **Explicit exceptions (authorized standing asks):** (1) the Assets-frame standalone `GB Icon` containers ARE renamed to `GB Icon/<GB button label>` per step 11; (2) the Assets-frame Site ID (logo) frame IS renamed to `<ST> - <City/Town Name> Homepage` per step 5. Those are the only sanctioned renames of existing layers. In any Assets icon name, replace every `&` with `and`.
 
 Use the **official `figma` MCP** (`get_variable_defs`, `get_screenshot`, `get_metadata`, `use_figma`, `upload_assets`, `search_design_system`). Load the **`/figma-use`** skill before any `use_figma` call. The `figma-console` MCP variable tools need the Desktop Bridge plugin and fail in this env — do not rely on them.
 
@@ -22,11 +22,12 @@ This is the governing rule for the whole build. It comes from the design lead an
 **LOCKED — must be retained exactly:**
 - **Placement** of every element (what sits where, in what order).
 - **Dimensions** of every element (size, proportions, the grid).
+- **Corner radii of buttons and accordions** — graphic buttons (GB component set + every instance), the **search bar/field** (`Search` component + header instances) and its search button, `View All`/tab buttons, and News/Calendar accordions keep the template's `cornerRadius`. Do not change it on the component, a variant, or an instance, even when the original site uses square or pill corners.
 
 **FREE — you can and SHOULD change these to match the original site:**
 - **Colors** — per-element, not only via the 9 variables.
 - **Gradients** — fills and strokes.
-- **Shapes** — corner radii, shape of accents.
+- **Shapes** — shape of accents you add (pseudo accents, rules). ⛔ **NOT the corner radii of buttons or accordions** — those stay at the template's values (see LOCKED below).
 - **Outlines** — strokes: color, weight, alignment, partial (e.g. top-only) borders.
 - **Opacities** — including making a container transparent.
 - **Pseudo accents** — you may add a small decorative element **after any header**.
@@ -75,8 +76,8 @@ Capture from the original site (mockup fills where it's a real node; screenshots
 | Any **gradients** — colors, stop order, direction | step 3, 7, 8 |
 | **Outline / border** treatments — what has a stroke, what color, how heavy | step 3, 6, 7 |
 | **Nav hover** behavior — underline? color? background change? | step 6 |
-| **Search field** treatment — outline color, fill, radius | step 6 |
-| **Button** treatment — fill vs outline vs gradient, icon color, text color, corner radius | step 7 |
+| **Search field** treatment — outline color, weight, fill (NOT corner radius — locked) | step 6 |
+| **Button** treatment — fill vs outline vs gradient, icon color, text color (NOT corner radius — locked) | step 7 |
 | **Button hover** color change | step 7 |
 | **Icon style** — linear/outline vs bold vs solid-filled | step 7 |
 | **News / calendar** behavior — static list, buttons, or **expand/collapse** | step 8 |
@@ -231,7 +232,7 @@ Recipe:
 7. Screenshot. Confirm it doesn't collide with neighbors or push the heading off its grid position.
 
 #### 3f. Overrides inside instances
-Most targets (nav items, GB buttons, footer) are component instances. **You do not need to detach** — fills, strokes, opacity and corner radius are all overridable on an instance and its children. **Do not detach an instance to style it**; detaching is lossy and breaks future template updates. If something genuinely cannot be overridden, stop and ask rather than detaching.
+Most targets (nav items, GB buttons, footer) are component instances. **You do not need to detach** — fills, strokes and opacity are all overridable on an instance and its children (corner radius is overridable too, but button/accordion radii are LOCKED — don't). **Do not detach an instance to style it**; detaching is lossy and breaks future template updates. If something genuinely cannot be overridden, stop and ask rather than detaching.
 
 #### 3g. ⛔ Stateful colors go in the COMPONENT, never on instances
 
@@ -278,6 +279,7 @@ Export the banner/hero from the original. Apply to the **inner photo RECTANGLE**
 
 ### 5. Logo
 Export the site-ID logo from the original → apply to the **Site ID** image in the navbar **and** the **Site ID frame on the Assets frame** (both places).
+- **Rename the Assets-frame Site ID (logo) frame** to `<state initials> - <city/town name> Homepage` — e.g. `PA - Borough of Bechtelsville Homepage` (sanctioned rename; same name as the Figma file/page title + ` Homepage`). Do this for the Assets copy only, not the navbar Site ID.
 - **Vectorized logos: copy/rasterize to PNG** — do not keep as vector. `magick -background none -density 400 logo.svg -resize 640x out.png`, upload, apply as IMAGE fill (`scaleMode:'FIT'`).
 - **Sample the logo's colors while you're here** — the footer CP banner (step 9) and often the accent palette are sourced from it.
 
@@ -328,7 +330,8 @@ v1 hard-coded every underline to `Main 1` and asserted it. **That was wrong as a
 
 #### 6b. Search field styling (new in v2)
 v1 only ever toggled the search box's visibility. The search field is a **legitimate customization target** — give it the treatment the original uses.
-- Typical ask: **an outlined search field in an accent color** (e.g. outline the search in yellow). Apply via step 3c — `strokes` + `strokeWeight` on the search container, matching the original's weight and corner radius.
+- Typical ask: **an outlined search field in an accent color** (e.g. outline the search in yellow). Apply via step 3c — `strokes` + `strokeWeight` on the search container, matching the original's weight.
+- ⛔ **Do NOT touch `cornerRadius`** on the `Search` component, the header search instances, or the `Search Button` variants — the search bar keeps the template's radius (e.g. pill `28` / button `22`) even when the original uses square or 8px corners. Outline color + weight only.
 - An accent outline here is exactly the sparing use the restraint rule wants. **Outline, not fill** — do not flood the search box with a loud accent.
 - Contrast still applies: the placeholder/search text must pass AA against whatever fill sits behind it, and the outline must be discernible against the header background.
 - Mirror it onto the **Interior** header (step 10).
@@ -425,7 +428,7 @@ Finally `innerIcon.resetOverrides()` on the swapped icon instance to drop any st
 This adds a property to the GB component set, so it changes that component's API for the file. That is acceptable per-site (one file per site) — note it at hand-off.
 
 #### 7c. GB styling (new in v2) — the button is fully stylable
-Style each button to the original's treatment, using the recipes in step 3. **Every value below comes from the GB color ledger you built in step 1a — read off the reference GB node, not guessed from a render.** The reference GB is usually a *nested* structure: an outer container carrying the ring stroke plus an inner child carrying the face fill, and that face fill is frequently a **gradient**. Read both, and enumerate the full `fills` array on each. All five of these are independent levers:
+Style each button to the original's treatment, using the recipes in step 3. **Every value below comes from the GB color ledger you built in step 1a — read off the reference GB node, not guessed from a render.** The reference GB is usually a *nested* structure: an outer container carrying the ring stroke plus an inner child carrying the face fill, and that face fill is frequently a **gradient**. Read both, and enumerate the full `fills` array on each. All four of these are independent levers:
 
 | Lever | How | Note |
 |---|---|---|
@@ -433,7 +436,8 @@ Style each button to the original's treatment, using the recipes in step 3. **Ev
 | **Fill** | `fills` — SOLID **or GRADIENT** (3b) | e.g. a brown→white gradient. Not limited to flat Main 2 |
 | **Icon color** | fills on the swapped icon's VECTORs | **Independent of the button fill** — e.g. blue icons on a brown-white gradient. ⚠️ **One color only across states** unless you add a second swap slot — see 7d |
 | **Text color** | fill on the `Button-Text` TEXT node | Also independent — e.g. blue text |
-| **Corner radius** | `cornerRadius` | Shape is in the free list; match the original |
+
+- ⛔ **Do NOT touch `cornerRadius`** on the GB component set, its variants, or any GB instance — button radii are LOCKED to the template even if the original uses square corners. Same for accordions (step 8).
 
 - **Re-query the `Button-Text` TEXT node *after* `setProperties`** before recoloring it (the label is a component TEXT property, `Button-Text#…`; `setProperties` invalidates the node ref).
 - **Swapped-icon root can mask the recolored glyph.** Imported icons — especially `… Illustration /…` components — carry their own root-instance fill (a light-gray plate) that shows as a blob. Fix: set the swapped icon **instance root `fills=[]`** as well as recoloring the child VECTORs.
@@ -485,6 +489,7 @@ v1 treated the homepage news/calendar modules as fixed, and only ever checked th
 - Accordion colors are driven by Module `Color 10` (header/rule = Main 2) and `Color 6` (feature = Main 1), so once Module Colors are correctly **aliased** (step 2) they stay consistent automatically. If you override GB colors in 7c, decide deliberately whether the accordions follow the override (usually yes, for harmony) or stay on the palette.
 - **Accordion and module colors are reference-sourced too (step 1a), and they live on the INTERIOR reference frame.** Do not let them default to whatever the palette happens to produce — open the interior reference, read the module header / feature / subtext / in-content link fills, and set `Main 1` / `Main 2` / `Hyperlink` to those exact hexes so the aliased Module Colors land on the reference values. If the modules end up a color that appears nowhere in the reference, that is a failure even though nothing is "broken".
 - Whatever you choose, it must be identical on the **Homepage**, in the **Assets** frame, and on the **Components** page.
+- ⛔ **Accordion corner radii are LOCKED** — recolor accordions freely, but never change `cornerRadius` on the accordion components, variants, or instances.
 
 ---
 
@@ -493,6 +498,13 @@ v1 treated the homepage news/calendar modules as fixed, and only ever checked th
 - **Address (line 1):** `City/Town Name, State Initials` — e.g. `Town of Sunset, LA`.
 - **Phone (line 2):** apply if the original shows one. **KEEP the `"Phone: "` prefix** — do NOT strip it. Set the line to `Phone: (xxx) xxx-xxxx`. **Retain the underline on the number only:** the `"Phone: "` segment stays `textDecoration:'NONE'`, the number segment stays `UNDERLINE`. (The template ships this line already segmented — just replace the number's characters; verify with `getStyledTextSegments(['textDecoration'])`.)
 - **Full address (line 3):** e.g. `211 Marie St. | Sunset, LA 70584` — apply if present.
+- **Footer address/phone TEXT layers are AUTO WIDTH** — set `textAutoResize = 'WIDTH_AND_HEIGHT'` on every footer text line (name, phone, full address) on Homepage + Interior, so each line hugs its content instead of wrapping inside the template's fixed 309px box. Do NOT insert manual `\n` breaks to force wrapping. Template ships the full-address line as `HEIGHT` (fixed width) — always switch it. When adding a phone line by cloning, set auto width on the clone too.
+  ```js
+  t.layoutSizingHorizontal = 'HUG';          // texts ship as FILL in the column; FILL pins them to 309px
+  t.textAutoResize = 'WIDTH_AND_HEIGHT';
+  col.counterAxisAlignItems = 'MIN';         // column (e.g. `Frame 10229`) ships right-aligned (MAX) — hugged lines jump right
+  col.layoutSizingHorizontal = 'HUG';        // fixed 309px column lets a long full-address line overflow left
+  ```
 - **Social icons row:** toggle `Show <Platform>` for each platform the original shows; turn the rest off. (Logan ref: footer social container `164-352`.)
 - **Quick links row:** toggle each link text on/off to match the original. **Check `characters` before relabeling** — a component's default text may already be what you want. Turn OFF anything the original doesn't have. (Logan ref: quick-links container `164-350`.)
 - **`Staff Login` → ALWAYS hidden in the FOOTER** (`visible=false`, do not delete), **even when the original's footer shows it**. Applies to Homepage + Interior footers. This is unconditional — not a "match the original" decision. ⚠️ The **header utility-row** `Staff Login` is different: that one **does** follow the original (step 6). Hidden items vanish from `.children` unless you set `figma.skipInvisibleInstanceChildren = false` — set it when verifying.
@@ -524,7 +536,7 @@ After step 7 (labels + icons + styling complete):
 - **Standalone `GB Icon` instances — clone from inside each homepage GB button:**
   1. For each homepage GB button, find the swapped icon instance inside it (the inner INSTANCE that is NOT a PlaceholderIcon).
   2. **Clone it** (`node.clone()`) and append it to the `Assets` frame.
-  3. Rename the clone to `GB Icon/<GB button label>` (e.g. `GB Icon/Agendas & Minutes`). Do NOT rename the inner icon glyph group.
+  3. Rename the clone to `GB Icon/<GB button label>` (e.g. `GB Icon/Agendas and Minutes` — replace every `&` in the label with `and`; never leave `&` in an icon name). Do NOT rename the inner icon glyph group.
   4. Position clones in a horizontal row in clear space below the GB rows (right of the Site ID logo works), with **50px gap** (48px icon + 50px gap = 98px pitch).
   5. Set `node.exportSettings = [{ format: 'SVG' }]` on each clone.
   6. **Remove any stale standalone icons** from previous runs that no longer match a current GB label.
@@ -547,7 +559,7 @@ After step 7 (labels + icons + styling complete):
 
 **Core rule: each asset is exported exactly ONCE, from its canonical Assets-frame source. Strip export settings from every page-side duplicate.** Audit the whole page (`page.findAll(n => n.exportSettings?.length > 0)`) and enforce:
 - **Social icons → NO export.** Clear `exportSettings=[]` on every social platform icon (Facebook/Instagram/YouTube/X/LinkedIn/Nextdoor) anywhere (Homepage + Interior).
-- **Site ID → export ONLY the Assets copy** (`Site ID 406x102`, e.g. `2177:2746`). Remove export settings from any page-side Site ID.
+- **Site ID → export ONLY the Assets copy** (the frame renamed `<ST> - <City/Town Name> Homepage` in step 5; originally `Site ID 406x102`, e.g. `2177:2746`). Remove export settings from any page-side Site ID.
 - **Banner images → export ONLY the two `Header Artwork` frames above the Assets frame** (`Header Artwork (homepage …)` `2050:646`, `Header Artwork (interior …)` `2050:647`) — these keep their JPG export. Remove export settings from every other banner (Homepage `Banner`, Interior `Banner 1`, and the inner photo RECTANGLEs). **These exports carry your crop** — re-verify the crop before hand-off, since this is the file that ships.
 - **Standalone Assets GB Icons → SVG.** `exportSettings=[{format:'SVG'}]` on each `GB Icon/<label>` instance.
 - **Assets Search Buttons → SVG.** `Search Button/Default` + `Search Button/Hover` each get `[{format:'SVG'}]`. **Do NOT export the header's own search button.** GB Icons + these two are the ONLY per-icon exports.
@@ -691,7 +703,7 @@ Vars live in one collection **"Collection 1"**, single mode (id `7:0`). These ar
 - **`Header Artwork` frames contain a child RECTANGLE — set fills on the child, not the frame.** Setting the frame's own `.fills` puts the image behind the child rect (invisible). Always inspect `frame.children[0]`.
 - **Gradient direction is in `gradientTransform` and is easy to get backwards — always screenshot and look.** Reversing `gradientStops` positions is the cheapest fix.
 - **A variable cannot hold a gradient.** Every gradient is a raw paint override, and overridden nodes stop tracking the palette. Track what you override (step 3a) and report it.
-- **Don't detach instances to style them** — fills, strokes, opacity and radius are all overridable in place. Detaching is lossy and breaks template updates.
+- **Don't detach instances to style them** — fills, strokes and opacity are all overridable in place (radius is too, but button/accordion radii are LOCKED — leave them). Detaching is lossy and breaks template updates.
 - **Swapped-icon root frame can mask the recolored glyph.** Imported icons (especially `… Illustration /…`) carry their own root-instance fill. Set the swapped icon instance root `fills=[]` in addition to recoloring child VECTORs.
 - **Cloudflare-blocked sites:** many CivicPlus/Drupal gov sites sit behind a managed challenge — curl, WebFetch and archive.org are all blocked from this env. Fallback: ask the user to save the page ("Save as → Web Page, Single File" embeds images as base64), then extract the logo (inline SVG) and banner (body `background-image` data:jpeg) from the saved HTML.
 - **Instance fill overrides silently defeat a component-level restyle.** Editing the GB component set recolors only the instances that never had their own fill override. Instances the previous pass styled directly keep the old paint and look untouched. After any component-level color change, **read a sample instance from EVERY set (Homepage, Interior, Assets) and re-apply at instance level where it didn't take** — do not assume propagation.
