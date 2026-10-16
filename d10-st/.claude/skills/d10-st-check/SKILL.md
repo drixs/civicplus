@@ -82,7 +82,9 @@ Verify-only pass over a **CivicStandard 11** file built with `/d10-st-v2`. Compa
 - [ ] GB **styling** applied: outline, fill (solid or gradient), **icon color and text color set independently of the fill**, corner radius — all matching the original.
 - [ ] **GB container box** treated per the original — gradient top rule, OR transparent/overlap (user-approved), OR gradient pushed into the buttons. **One** of these, not all three.
 - [ ] Styling applied identically across **all three** GB sets: Homepage, Assets rows (default + hover), Interior.
-- [ ] Assets GB rows (top=default, below=hover) match the Homepage GBs; standalone `GB Icon/<label>` clones present with **SVG** export.
+- [ ] Assets GB rows (top=default, below=hover) match the Homepage GBs; standalone `GB Icon/<label>` clones present with **SVG** export — **including `GB Icon/TBD`**, plus a `GB Icon/<label> Hover` row when the icon changes colour on hover.
+- [ ] **Export names carry no symbols** (Laine's review rule): every `GB Icon/…` label is letters, digits and spaces only (`&` and `/` → `and`, `-` → space, commas etc. dropped — e.g. `Tax and Parcel Search`, `Text Message Sign Up`).
+- [ ] **Assets Site ID is named `<Place> <State full name> Homepage`** — no `ST - ` prefix, no symbols, no `City of`/`Town of`/`Village of`/`Township`, county qualifier kept when the logo shows one (e.g. `Thornbury Delaware Pennsylvania Homepage`, `Gray County Kansas Homepage`).
 - [ ] `Search Button/Default` + `Search Button/Hover` present in Assets beside the matching GB rows, with **SVG** export, and carrying any step-6b search restyle.
 
 **Footer** (Homepage + Interior identical)

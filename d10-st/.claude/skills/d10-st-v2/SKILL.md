@@ -9,7 +9,7 @@ Reproduce a live CivicPlus site inside a **CivicStandard 11** template Figma fil
 
 **v2 vs v1 (`/d10-st`):** v1 treated the template as near-untouchable — swap the content, set 9 variables, stop. That produced builds that were complete but generic. v2 keeps every mechanical rule from v1 and adds the **design latitude** below. Use v2 for all new builds, **and for a retro-pass over designs that are finished but not yet developed** — those are in scope for re-customization.
 
-> **⛔ NEVER rename existing layers/nodes.** Do not change any layer name unless the user explicitly tells you to. Relabeling nav/GB *text content* is fine; renaming the *layer* is not. **Naming nodes YOU create is not renaming** — new pseudo accents, gradient rules, etc. get descriptive names from you. **Explicit exceptions (authorized standing asks):** (1) the Assets-frame standalone `GB Icon` containers ARE renamed to `GB Icon/<GB button label>` per step 11; (2) the Assets-frame Site ID (logo) frame IS renamed to `<ST> - <City/Town Name> Homepage` per step 5. Those are the only sanctioned renames of existing layers. In any Assets icon name, replace every `&` with `and`.
+> **⛔ NEVER rename existing layers/nodes.** Do not change any layer name unless the user explicitly tells you to. Relabeling nav/GB *text content* is fine; renaming the *layer* is not. **Naming nodes YOU create is not renaming** — new pseudo accents, gradient rules, etc. get descriptive names from you. **Explicit exceptions (authorized standing asks):** (1) the Assets-frame standalone `GB Icon` containers ARE renamed to `GB Icon/<GB button label>` per step 11; (2) the Assets-frame Site ID (logo) frame IS renamed to `<Place> <State full name> Homepage` per step 5 (e.g. `Gray County Kansas Homepage`). Those are the only sanctioned renames of existing layers. **Export-file names (Site ID, `GB Icon/…` labels) carry NO special characters or symbols** — see the naming rules in steps 5 and 11.
 
 Use the **official `figma` MCP** (`get_variable_defs`, `get_screenshot`, `get_metadata`, `use_figma`, `upload_assets`, `search_design_system`). Load the **`/figma-use`** skill before any `use_figma` call. The `figma-console` MCP variable tools need the Desktop Bridge plugin and fail in this env — do not rely on them.
 
@@ -283,7 +283,13 @@ Export the banner/hero from the original. Apply to the **inner photo RECTANGLE**
 
 ### 5. Logo
 Export the site-ID logo from the original → apply to the **Site ID** image in the navbar **and** the **Site ID frame on the Assets frame** (both places).
-- **Rename the Assets-frame Site ID (logo) frame** to `<state initials> - <city/town name> Homepage` — e.g. `PA - Borough of Bechtelsville Homepage` (sanctioned rename; same name as the Figma file/page title + ` Homepage`). Do this for the Assets copy only, not the navbar Site ID.
+- **Rename the Assets-frame Site ID (logo) frame** to `<Place> <State full name> Homepage` (sanctioned rename). Do this for the Assets copy only, not the navbar Site ID. This name becomes the exported logo's file name, so it follows Julia Laine Segundo's review rules (Laine's comments on AL - Magnolia Springs, KS - Gray County, PA - Thornbury Township, 2026-10-16):
+  - **State spelled out in full** (`Alabama`, `New Mexico`), never initials. **No** `ST - ` prefix — this is NOT the Figma file name.
+  - **Spaces only — no hyphens, commas, ampersands, slashes, periods or any other symbol.**
+  - **`<Place>` = the locality as the site/logo names it, minus the municipal-type wrapper** (`City of`, `Town of`, `Village of`, `Borough of`, `Township`). Keep `County` when the site *is* a county.
+  - **If the site ID shows a county qualifier, include the county name** (without the word "County") between the place and the state.
+  - Examples (Laine-approved): `Magnolia Springs Alabama Homepage` · `Gray County Kansas Homepage` · `Thornbury Delaware Pennsylvania Homepage` (logo reads "Thornbury Township / Delaware County, Pennsylvania"). Also applied: `Capitan New Mexico Homepage`, `Belmont Wisconsin Homepage`, `Colquitt Georgia Homepage`, `Costilla County Colorado Homepage`.
+  - ⚠️ The header's Site ID is an instance of this component and shows the same name in the layers panel — expected, don't rename it separately.
 - **Vectorized logos: copy/rasterize to PNG** — do not keep as vector. `magick -background none -density 400 logo.svg -resize 640x out.png`, upload, apply as IMAGE fill (`scaleMode:'FIT'`).
 - **Sample the logo's colors while you're here** — the footer CP banner (step 9) and often the accent palette are sourced from it.
 
@@ -540,10 +546,16 @@ After step 7 (labels + icons + styling complete):
 - **Standalone `GB Icon` instances — clone from inside each homepage GB button:**
   1. For each homepage GB button, find the swapped icon instance inside it (the inner INSTANCE that is NOT a PlaceholderIcon).
   2. **Clone it** (`node.clone()`) and append it to the `Assets` frame.
-  3. Rename the clone to `GB Icon/<GB button label>` (e.g. `GB Icon/Agendas and Minutes` — replace every `&` in the label with `and`; never leave `&` in an icon name). Do NOT rename the inner icon glyph group.
-  4. Position clones in a horizontal row in clear space below the GB rows (right of the Site ID logo works), with **50px gap** (48px icon + 50px gap = 98px pitch).
-  5. Set `node.exportSettings = [{ format: 'SVG' }]` on each clone.
-  6. **Remove any stale standalone icons** from previous runs that no longer match a current GB label.
+  3. Rename the clone to `GB Icon/<clean label>`. Do NOT rename the inner icon glyph group. The part after `GB Icon/` becomes the exported SVG's file name, so **strip every special character/symbol from the label** (Laine: *"remove '-' symbols (any symbols) in export file names"*):
+     - `&` and `/` → `and` — `Agendas & Minutes` → `Agendas and Minutes`, `Tax / Parcel Search` → `Tax and Parcel Search`.
+     - `-` → a space — `Text Message Sign-Up` → `Text Message Sign Up`, `Email Sign-Up` → `Email Sign Up`.
+     - Drop `,` `.` `'` `?` `!` `:` `(` `)` and any other symbol — `Forms, Permits & Applications` → `Forms Permits and Applications`, `How Do I?` → `How Do I`.
+     - Collapse double spaces. Only letters, digits and single spaces remain after `GB Icon/`. The `GB Icon/` slash itself is the naming convention and stays.
+  4. **Include the `TBD` button's icon too** (`GB Icon/TBD`) — Laine flagged it as missing on AL - Magnolia Springs. Every visible homepage GB gets a standalone icon, placeholder buttons included.
+  5. **Hover icons:** when the GB icon changes colour on hover (a second `Swap-Icon-Hover` slot, step 7b-i — e.g. navy→white, red→white, yellow→navy), add a second row of clones directly below the default row (**y + 72**), named `GB Icon/<clean label> Hover`, using the hover-colour component. Laine: *"rename export files including hover icon"* — the same symbol rules apply to the `Hover` names. If the icon is one colour in both states, no hover row is needed.
+  6. Position the default row in clear space below the GB rows (right of the Site ID logo works), with **50px gap** (48px icon + 50px gap = 98px pitch).
+  7. Set `node.exportSettings = [{ format: 'SVG' }]` on each clone (default and hover rows).
+  8. **Remove any stale standalone icons** from previous runs that no longer match a current GB label.
 - Cloning from the GB buttons means label correspondence is exact — **do NOT use positional mapping**.
 - Because these are cloned *after* styling, they carry the step-7c icon color. That's intended — the exported asset should match what ships.
 - **Search buttons (default + hover):** add one instance of each `Search Button` variant (Components page set `Search Button`, variants `Property 1=Default` / `Property 1=Hover`) to the `Assets` frame, mirroring the GB rows — **Default beside the default GB row, Hover beside the hover GB row** (right of the last GB, same y-center as its row). Name them `Search Button/Default` and `Search Button/Hover` (new nodes, so naming is allowed; distinct names keep the two SVG exports from colliding). Set `exportSettings=[{format:'SVG'}]` on both. Re-running: remove any existing `Search Button…` children of Assets first, then re-add. **If you restyled the search field in step 6b, carry that styling onto these two instances** so the exported asset matches what ships.
@@ -563,9 +575,9 @@ After step 7 (labels + icons + styling complete):
 
 **Core rule: each asset is exported exactly ONCE, from its canonical Assets-frame source. Strip export settings from every page-side duplicate.** Audit the whole page (`page.findAll(n => n.exportSettings?.length > 0)`) and enforce:
 - **Social icons → NO export.** Clear `exportSettings=[]` on every social platform icon (Facebook/Instagram/YouTube/X/LinkedIn/Nextdoor) anywhere (Homepage + Interior).
-- **Site ID → export ONLY the Assets copy** (the frame renamed `<ST> - <City/Town Name> Homepage` in step 5; originally `Site ID 406x102`, e.g. `2177:2746`). Remove export settings from any page-side Site ID.
+- **Site ID → export ONLY the Assets copy** (the frame renamed `<Place> <State full name> Homepage` in step 5; originally `Site ID 406x102`, e.g. `2177:2746`). Remove export settings from any page-side Site ID.
 - **Banner images → export ONLY the two `Header Artwork` frames above the Assets frame** (`Header Artwork (homepage …)` `2050:646`, `Header Artwork (interior …)` `2050:647`) — these keep their JPG export. Remove export settings from every other banner (Homepage `Banner`, Interior `Banner 1`, and the inner photo RECTANGLEs). **These exports carry your crop** — re-verify the crop before hand-off, since this is the file that ships.
-- **Standalone Assets GB Icons → SVG.** `exportSettings=[{format:'SVG'}]` on each `GB Icon/<label>` instance.
+- **Standalone Assets GB Icons → SVG.** `exportSettings=[{format:'SVG'}]` on each `GB Icon/<label>` and `GB Icon/<label> Hover` instance. Re-check that no export name contains a symbol (step 11).
 - **Assets Search Buttons → SVG.** `Search Button/Default` + `Search Button/Hover` each get `[{format:'SVG'}]`. **Do NOT export the header's own search button.** GB Icons + these two are the ONLY per-icon exports.
 - **New nodes you created in step 3 (pseudo accents, gradient rules) get NO export settings** unless the user asks — they're design elements, not deliverable assets.
 - Node ids drift between runs — re-audit by traversal, not by cached ids.
