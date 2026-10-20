@@ -115,6 +115,7 @@ Verify-only pass over a **CivicStandard 11** file built with `/d10-st-v2`. Compa
 **Finishing**
 - [ ] Web Dev Assets sub-nav rects (Group 33, all four states) bound to the **same var as Interior `Rectangle 45`** — read it, don't assume Main 3.
 - [ ] Accordions read identically on Homepage / Assets / Components page (same presentation and same colors).
+- [ ] News/Calendar accordion `Hover` variants (`36:793`, `2014:1473`) are a **dimmed (~67% per channel) version of their `Default`** variant, e.g. Bangs `#355E15` → `#233F0E`. They should not be a stale literal.
 - [ ] Template Specifications hex labels updated to the resolved palette; gradients/override colors noted there too.
 - [ ] Credits TEXT = `Designer: Drix\nAD:\nPM:`.
 - [ ] **Figma comment** pinned to the `References` SECTION carrying the user-supplied site URL + socials (or `None`) — never scraped. A `Reference Links` TEXT node instead means the comment was never posted (no token) — flag it as outstanding, not as a pass.
